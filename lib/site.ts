@@ -5,8 +5,8 @@
  * template; after that, edit them here by hand. They feed the document title,
  * the nav brand, and metadata — change them in one place, not scattered around.
  */
-export const SITE_NAME = 'App';
-export const SITE_DESCRIPTION = 'A Next.js + Supabase application';
+export const SITE_NAME = 'Beebstexto';
+export const SITE_DESCRIPTION = 'Beebstexto — a Next.js + Supabase app';
 
 /**
  * Where users land after a successful login or password update. Change this to
