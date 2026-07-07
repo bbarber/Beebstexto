@@ -34,6 +34,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      secrets: {
+        Row: {
+          created_at: string
+          id: string
+          secret_date: string
+          word: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          secret_date: string
+          word: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          secret_date?: string
+          word?: string
+        }
+        Relationships: []
+      }
       userprofiles: {
         Row: {
           created_at: string

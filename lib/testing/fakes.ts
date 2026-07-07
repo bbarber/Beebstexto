@@ -1,6 +1,7 @@
 import { vi } from 'vitest';
 import type { IAuthUtility } from '@/lib/utilities/auth-utility';
 import type { IUserAccessor, UserProfile } from '@/lib/accessors/user-accessor';
+import type { ISecretAccessor, Secret } from '@/lib/accessors/secret-accessor';
 
 /**
  * Shared unit-test fakes: service-mock factories and bogus data builders. Import
@@ -39,4 +40,19 @@ export function fakeUserProfile(
   overrides: Partial<UserProfile> = {},
 ): UserProfile {
   return { id: 'user-1', nickname: 'jsmith', ...overrides };
+}
+
+/** A fake secret accessor. Override per test. */
+export function fakeSecretAccessor(
+  overrides: Partial<ISecretAccessor> = {},
+): ISecretAccessor {
+  return {
+    getTodaysSecret: vi.fn().mockResolvedValue(null),
+    ...overrides,
+  };
+}
+
+/** Build a bogus secret for tests. */
+export function fakeSecret(overrides: Partial<Secret> = {}): Secret {
+  return { word: 'lantern', secret_date: '2026-07-07', ...overrides };
 }

@@ -1,4 +1,5 @@
 import { AuthButton } from '@/components/auth-button';
+import { SecretReveal } from '@/components/secret-reveal';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { SITE_NAME } from '@/lib/site';
 import Link from 'next/link';
@@ -27,6 +28,7 @@ export default function Home() {
           <Link href="/protected" className="font-medium underline">
             Go to the protected page
           </Link>
+          <SecretReveal />
         </div>
 
         <footer className="mx-auto flex w-full items-center justify-center border-t py-8 text-center text-xs">
