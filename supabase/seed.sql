@@ -1,0 +1,4 @@
+-- Seed data applied on `supabase db reset` (after all migrations).
+-- Add INSERT statements here to populate local/test data.
+-- Example:
+--   insert into public.notes (title) values ('First note'), ('Second note');
