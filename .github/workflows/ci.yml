@@ -80,6 +80,15 @@ jobs:
       - name: Apply migrations + seed
         run: pnpm exec supabase db reset
 
+      # The words migration seeds rows WITHOUT vectors — the embedding model
+      # runs in TypeScript, not SQL (documentation/deployment.md). The game's
+      # integration tests assert embedding-dependent behavior (similarity
+      # ranks, the every-secret-is-embedded invariant), so backfill the fresh
+      # stack the same way hosted projects are backfilled: a few minutes of
+      # CPU inference, before the suite so the tests themselves stay pure.
+      - name: Backfill word embeddings
+        run: node scripts/embed-words.ts
+
       - name: Run integration tests
         run: pnpm run test:integration
 
