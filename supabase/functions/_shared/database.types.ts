@@ -34,6 +34,35 @@ export type Database = {
   }
   public: {
     Tables: {
+      puzzles: {
+        Row: {
+          created_at: string
+          id: number
+          puzzle_date: string
+          word_id: number
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          puzzle_date: string
+          word_id: number
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          puzzle_date?: string
+          word_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "puzzles_word_id_fkey"
+            columns: ["word_id"]
+            isOneToOne: true
+            referencedRelation: "words"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       secrets: {
         Row: {
           created_at: string
@@ -72,6 +101,41 @@ export type Database = {
           nickname?: string | null
         }
         Relationships: []
+      }
+      words: {
+        Row: {
+          base_word_id: number | null
+          created_at: string
+          embedding: string | null
+          id: number
+          rank: number
+          word: string
+        }
+        Insert: {
+          base_word_id?: number | null
+          created_at?: string
+          embedding?: string | null
+          id?: number
+          rank: number
+          word: string
+        }
+        Update: {
+          base_word_id?: number | null
+          created_at?: string
+          embedding?: string | null
+          id?: number
+          rank?: number
+          word?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "words_base_word_id_fkey"
+            columns: ["base_word_id"]
+            isOneToOne: false
+            referencedRelation: "words"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

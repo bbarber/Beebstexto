@@ -18,6 +18,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
 const URL_KEY = 'NEXT_PUBLIC_SUPABASE_URL';
+const DB_URL_KEY = 'SUPABASE_DB_URL';
 const PUBLISHABLE_KEY = 'NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY';
 const SERVICE_ROLE_KEY = 'SUPABASE_SERVICE_ROLE_KEY';
 
@@ -54,6 +55,8 @@ const status = spawnSync(
     `auth.publishable_key=${PUBLISHABLE_KEY}`,
     '--override-name',
     `auth.service_role_key=${SERVICE_ROLE_KEY}`,
+    '--override-name',
+    `db.url=${DB_URL_KEY}`,
   ],
   { encoding: 'utf8', shell: false },
 );
@@ -74,6 +77,9 @@ for (const line of status.stdout.split('\n')) {
 const url = raw[URL_KEY] ?? raw.API_URL;
 const publishable = raw[PUBLISHABLE_KEY] ?? raw.PUBLISHABLE_KEY;
 const serviceRole = raw[SERVICE_ROLE_KEY] ?? raw.SERVICE_ROLE_KEY;
+// Direct DB connection for server-side accessors (e.g. word-accessor). Same
+// local-only guarantee: it comes from the same local `supabase status`.
+const dbUrl = raw[DB_URL_KEY] ?? raw.DB_URL;
 if (!url || !publishable || !serviceRole) {
   fail(
     `Could not parse local credentials from \`supabase status\` ` +
@@ -170,6 +176,7 @@ const res = spawnSync(
       [URL_KEY]: url,
       [PUBLISHABLE_KEY]: publishable,
       [SERVICE_ROLE_KEY]: serviceRole,
+      [DB_URL_KEY]: dbUrl,
     },
   },
 );

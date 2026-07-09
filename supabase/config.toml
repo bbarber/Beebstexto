@@ -398,25 +398,9 @@ enabled = true
 verify_jwt = true
 import_map = "./functions/import_map.json"
 
-[functions.reveal-secret]
-enabled = true
-verify_jwt = true
-import_map = "./functions/import_map.json"
 
-[functions.reveal-secret-warm]
-enabled = true
-verify_jwt = true
-import_map = "./functions/import_map.json"
 
-[functions.reveal-secret-pg]
-enabled = true
-verify_jwt = true
-import_map = "./functions/import_map.json"
 
-[functions.ping]
-enabled = true
-verify_jwt = true
-import_map = "./functions/import_map.json"
 
 [analytics]
 enabled = true

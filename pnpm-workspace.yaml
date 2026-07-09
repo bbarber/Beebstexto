@@ -9,6 +9,12 @@ overrides:
 # needs:
 #   - sharp: Next.js production image optimization
 #   - unrs-resolver: ESLint import resolution (eslint-config-next)
+#   - onnxruntime-node + protobufjs: @huggingface/transformers
+#     (scripts/embed-words.ts)
+#   - wordpos: WordNet noun lookups (scripts/generate-puzzles-seed.ts)
 allowBuilds:
+  onnxruntime-node: true
+  protobufjs: true
   sharp: true
   unrs-resolver: true
+  wordpos: true

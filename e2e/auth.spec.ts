@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 /**
  * End-to-end auth flow against the real local stack: sign up, verify the
- * middleware protects `/protected`, then log in and reach it.
+ * proxy guards the game, then log in and land on the daily puzzle.
  *
  * Relies on `enable_confirmations = false` in supabase/config.toml (local), so a
  * freshly signed-up account can log in without an email round-trip.
@@ -12,7 +12,7 @@ import { test, expect } from '@playwright/test';
  * user typing is unaffected). The auth flow logic is browser-agnostic, and
  * WebKit rendering/a11y of the auth pages is covered by `a11y.spec.ts`.
  */
-test('sign up, get redirected off protected while signed out, then log in', async ({
+test('sign up, get redirected off the game while signed out, then log in', async ({
   page,
   browserName,
 }) => {
@@ -36,18 +36,16 @@ test('sign up, get redirected off protected while signed out, then log in', asyn
 
   await expect(page.getByText('Thank you for signing up!')).toBeVisible();
 
-  // --- Middleware protects /protected when signed out ---
+  // --- The proxy guards /game when signed out ---
   await page.context().clearCookies();
-  await page.goto('/protected');
+  await page.goto('/game');
   await expect(page).toHaveURL(/\/auth\/login/);
 
-  // --- Log in and reach the protected page ---
+  // --- Log in and land on the daily puzzle ---
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Login' }).click();
 
-  await expect(page).toHaveURL(/\/protected/);
-  await expect(
-    page.getByText('This is a protected page', { exact: false }),
-  ).toBeVisible();
+  await expect(page).toHaveURL(/\/game/);
+  await expect(page.getByLabel('Your guess')).toBeVisible();
 });

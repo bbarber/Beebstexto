@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { LoginForm } from '@/components/login-form';
+import { AUTH_REDIRECT_PATH } from '@/lib/site';
 
 /**
  * Example of testing a client auth component. We mock at the *manager* boundary
@@ -33,7 +34,7 @@ describe('LoginForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Login' }));
 
     expect(signIn).toHaveBeenCalledWith('a@b.com', 'pw');
-    expect(push).toHaveBeenCalledWith('/protected');
+    expect(push).toHaveBeenCalledWith(AUTH_REDIRECT_PATH);
   });
 
   it('shows the normalized error and does not redirect on failure', async () => {

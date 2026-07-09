@@ -1,8 +1,13 @@
 import { vi } from 'vitest';
 import type { IAuthUtility } from '@/lib/utilities/auth-utility';
 import type { IUserAccessor, UserProfile } from '@/lib/accessors/user-accessor';
-import type { ISecretAccessor, Secret } from '@/lib/accessors/secret-accessor';
-import type { IPingAccessor } from '@/lib/accessors/ping-accessor';
+import type {
+  GuessResult,
+  IPuzzleAccessor,
+  Puzzle,
+} from '@/lib/accessors/puzzle-accessor';
+import type { GameState } from '@/lib/managers/game-manager';
+import type { IWordAccessor } from '@/lib/accessors/word-accessor';
 
 /**
  * Shared unit-test fakes: service-mock factories and bogus data builders. Import
@@ -43,28 +48,62 @@ export function fakeUserProfile(
   return { id: 'user-1', nickname: 'jsmith', ...overrides };
 }
 
-/** A fake secret accessor. Override per test. */
-export function fakeSecretAccessor(
-  overrides: Partial<ISecretAccessor> = {},
-): ISecretAccessor {
+/** A fake puzzle accessor. Override per test. */
+export function fakePuzzleAccessor(
+  overrides: Partial<IPuzzleAccessor> = {},
+): IPuzzleAccessor {
   return {
-    getTodaysSecret: vi.fn().mockResolvedValue(null),
-    getTodaysSecretViaFunction: vi.fn().mockResolvedValue(null),
+    getDailyPuzzle: vi.fn().mockResolvedValue(fakePuzzle()),
+    getRandomPuzzle: vi
+      .fn()
+      .mockResolvedValue(fakePuzzle({ id: 'random:7', mode: 'random' })),
+    scoreGuess: vi.fn().mockResolvedValue(fakeGuess()),
+    getHint: vi.fn().mockResolvedValue(fakeGuess({ word: 'hint', rank: 25 })),
+    revealSecret: vi
+      .fn()
+      .mockResolvedValue(fakeGuess({ word: 'secret', rank: 1 })),
     ...overrides,
   };
 }
 
-/** Build a bogus secret for tests. */
-export function fakeSecret(overrides: Partial<Secret> = {}): Secret {
-  return { word: 'lantern', secret_date: '2026-07-07', ...overrides };
+/** Build a bogus puzzle for tests. */
+export function fakePuzzle(overrides: Partial<Puzzle> = {}): Puzzle {
+  return {
+    id: 'daily:2026-07-09',
+    mode: 'daily',
+    number: 9,
+    totalWords: 30_000,
+    ...overrides,
+  };
 }
 
-/** A fake ping accessor. Override per test. */
-export function fakePingAccessor(
-  overrides: Partial<IPingAccessor> = {},
-): IPingAccessor {
+/** Build a bogus scored guess for tests. */
+export function fakeGuess(overrides: Partial<GuessResult> = {}): GuessResult {
+  return { word: 'meadow', rank: 120, ...overrides };
+}
+
+/** Build a bogus game state for tests. */
+export function fakeGameState(overrides: Partial<GameState> = {}): GameState {
   return {
-    ping: vi.fn().mockResolvedValue(undefined),
+    puzzle: fakePuzzle(),
+    guesses: [],
+    lastGuess: null,
+    hintsUsed: 0,
+    gaveUp: false,
+    ...overrides,
+  };
+}
+
+/** A fake server-side word accessor. Override per test. */
+export function fakeWordAccessor(
+  overrides: Partial<IWordAccessor> = {},
+): IWordAccessor {
+  return {
+    getDailyPuzzleDate: vi.fn().mockResolvedValue('2026-07-09'),
+    countScorableWords: vi.fn().mockResolvedValue(34_631),
+    getSecret: vi.fn().mockResolvedValue('lemon'),
+    scoreGuess: vi.fn().mockResolvedValue(fakeGuess()),
+    getWordAtRank: vi.fn().mockResolvedValue('citrus'),
     ...overrides,
   };
 }

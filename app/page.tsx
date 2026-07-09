@@ -1,6 +1,4 @@
 import { AuthButton } from '@/components/auth-button';
-import { PingButton } from '@/components/ping-button';
-import { SecretReveal } from '@/components/secret-reveal';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { SITE_NAME } from '@/lib/site';
 import Link from 'next/link';
@@ -22,18 +20,26 @@ export default function Home() {
         </nav>
 
         <div className="flex max-w-5xl flex-1 flex-col items-center gap-6 p-5 text-center">
-          <h1 className="text-3xl font-bold">Welcome</h1>
-          <p className="text-muted-foreground">
-            A Next.js + Supabase starter. Sign in to reach the protected area.
+          <h1 className="text-4xl font-bold">Beebstexto</h1>
+          <p className="max-w-md text-muted-foreground">
+            Find the secret word. Every guess is ranked by how similar it is to
+            the answer — #1 wins. A new puzzle every day, or play a random one
+            any time.
           </p>
-          <Link href="/protected" className="font-medium underline">
-            Go to the protected page
-          </Link>
-          <SecretReveal />
-          <SecretReveal source="reveal-secret" />
-          <SecretReveal source="reveal-secret-warm" />
-          <SecretReveal source="reveal-secret-pg" />
-          <PingButton />
+          <div className="flex gap-3">
+            <Link
+              href="/game"
+              className="rounded-md bg-foreground px-5 py-2.5 font-medium text-background hover:bg-foreground/90"
+            >
+              Play today&apos;s puzzle
+            </Link>
+            <Link
+              href="/game/random"
+              className="rounded-md border px-5 py-2.5 font-medium hover:bg-accent"
+            >
+              Random puzzle
+            </Link>
+          </div>
         </div>
 
         <footer className="mx-auto flex w-full items-center justify-center border-t py-8 text-center text-xs">

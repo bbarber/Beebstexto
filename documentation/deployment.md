@@ -56,6 +56,22 @@ first deploy that needs them.
 3. The target environment (`staging` / `production`) has `SUPABASE_PROJECT_ID` +
    `SUPABASE_DB_PASSWORD`.
 
+### Word embeddings (one-off, after the words migration)
+
+Migrations seed the `words` table **without** vectors — the embedding model runs in
+TypeScript, not SQL. After the first deploy that includes the words migration, backfill
+each hosted project once:
+
+```bash
+SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=... \
+  node scripts/embed-words.ts --remote
+```
+
+Idempotent (only rows with `embedding IS NULL` are processed). **Don't skip this**: on an
+unembedded puzzle the rank SQL degenerates and every guess scores rank 1. The game API also
+needs `SUPABASE_DB_URL` (the project's pooler connection string) and
+`NEXT_PUBLIC_GAME_BACKEND=api` set in Vercel for the matching scope.
+
 ### Manual deploy from your machine
 
 ```bash
