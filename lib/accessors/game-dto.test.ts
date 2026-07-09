@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+  gameClosestResponseSchema,
   gameGuessResponseSchema,
   gameHintResponseSchema,
   gameRequestSchema,
@@ -35,6 +36,17 @@ describe('game-dto request schema', () => {
         puzzleId: 'random:483',
       }).action,
     ).toBe('reveal');
+    expect(
+      gameRequestSchema.parse({
+        action: 'closest',
+        puzzleId: 'daily:2026-07-09',
+        count: 100,
+      }).action,
+    ).toBe('closest');
+    // `count` is optional — the server defaults it.
+    expect(
+      gameRequestSchema.parse({ action: 'closest', puzzleId: 'random:483' }),
+    ).toEqual({ action: 'closest', puzzleId: 'random:483' });
   });
 
   it('rejects unknown actions and malformed fields', () => {
@@ -44,6 +56,12 @@ describe('game-dto request schema', () => {
     ).toThrow();
     expect(() =>
       gameRequestSchema.parse({ action: 'hint', puzzleId: 'x', bestRank: 0 }),
+    ).toThrow();
+    expect(() =>
+      gameRequestSchema.parse({ action: 'closest', puzzleId: 'x', count: 0 }),
+    ).toThrow();
+    expect(() =>
+      gameRequestSchema.parse({ action: 'closest', puzzleId: 'x', count: 501 }),
     ).toThrow();
   });
 });
@@ -84,5 +102,21 @@ describe('game-dto response schemas', () => {
       gameRevealResponseSchema.parse({ secret: { word: 'lemon', rank: 1 } })
         .secret.word,
     ).toBe('lemon');
+  });
+
+  it('parses a closest payload as an ordered list of scored words', () => {
+    const response = {
+      closest: [
+        { word: 'lemon', rank: 1 },
+        { word: 'lime', rank: 2 },
+      ],
+    };
+    expect(gameClosestResponseSchema.parse(response)).toEqual(response);
+    expect(gameClosestResponseSchema.parse({ closest: [] }).closest).toEqual(
+      [],
+    );
+    expect(() =>
+      gameClosestResponseSchema.parse({ closest: [{ word: '', rank: 1 }] }),
+    ).toThrow();
   });
 });

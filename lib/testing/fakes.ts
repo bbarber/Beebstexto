@@ -62,6 +62,12 @@ export function fakePuzzleAccessor(
     revealSecret: vi
       .fn()
       .mockResolvedValue(fakeGuess({ word: 'secret', rank: 1 })),
+    getClosestWords: vi
+      .fn()
+      .mockResolvedValue([
+        fakeGuess({ word: 'secret', rank: 1 }),
+        fakeGuess({ word: 'hint', rank: 2 }),
+      ]),
     ...overrides,
   };
 }
@@ -104,6 +110,11 @@ export function fakeWordAccessor(
     getSecret: vi.fn().mockResolvedValue('lemon'),
     scoreGuess: vi.fn().mockResolvedValue(fakeGuess()),
     getWordAtRank: vi.fn().mockResolvedValue('citrus'),
+    getTopWords: vi.fn().mockResolvedValue([
+      { word: 'lemon', rank: 1 },
+      { word: 'lime', rank: 2 },
+      { word: 'citrus', rank: 3 },
+    ]),
     ...overrides,
   };
 }

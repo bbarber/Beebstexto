@@ -86,6 +86,24 @@ describe('word accessor (integration)', () => {
     expect(scored).toEqual({ word: at25, rank: 25 });
   });
 
+  it('getTopWords returns the nearest words, secret first, ranked 1..count', async () => {
+    const ref = { mode: 'daily', date: today } as const;
+
+    const top = await accessor.getTopWords(ref, 10);
+
+    expect(top).toHaveLength(10);
+    expect(top[0]).toEqual({ word: secret, rank: 1 });
+    expect(top.map((entry) => entry.rank)).toEqual([
+      1, 2, 3, 4, 5, 6, 7, 8, 9, 10,
+    ]);
+
+    // Each served word must score back to its stated rank (spot-check to
+    // keep the exact-scan cost down).
+    for (const entry of [top[0], top[4]]) {
+      expect(await accessor.scoreGuess(ref, entry.word)).toEqual(entry);
+    }
+  });
+
   it('refuses daily puzzles from the future (forged ids)', async () => {
     const future = new Date(Date.now() + 2 * 86_400_000)
       .toISOString()
@@ -95,6 +113,7 @@ describe('word accessor (integration)', () => {
     expect(await accessor.getSecret(ref)).toBeNull();
     expect(await accessor.scoreGuess(ref, 'house')).toBeNull();
     expect(await accessor.getWordAtRank(ref, 1)).toBeNull();
+    expect(await accessor.getTopWords(ref, 5)).toEqual([]);
   });
 
   it('maps random seeds deterministically to distinct secrets', async () => {

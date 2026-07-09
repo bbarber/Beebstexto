@@ -107,3 +107,33 @@ describe('FakePuzzleAccessor.getHint', () => {
     expect((await accessor.getHint(puzzle.id, 3)).rank).toBe(2);
   });
 });
+
+describe('FakePuzzleAccessor.getClosestWords', () => {
+  it('returns the curated list head with 1-based ranks, secret first', async () => {
+    const puzzle = await accessor.getRandomPuzzle(0);
+    const { ranked } = CURATED_PUZZLES[0];
+
+    const closest = await accessor.getClosestWords(puzzle.id, 5);
+
+    expect(closest).toEqual([
+      { word: ranked[0], rank: 1 },
+      { word: ranked[1], rank: 2 },
+      { word: ranked[2], rank: 3 },
+      { word: ranked[3], rank: 4 },
+      { word: ranked[4], rank: 5 },
+    ]);
+  });
+
+  it('caps the count at the curated list length', async () => {
+    const puzzle = await accessor.getRandomPuzzle(0);
+    const { ranked } = CURATED_PUZZLES[0];
+
+    const closest = await accessor.getClosestWords(puzzle.id, 10_000);
+
+    expect(closest).toHaveLength(ranked.length);
+    expect(closest[closest.length - 1]).toEqual({
+      word: ranked[ranked.length - 1],
+      rank: ranked.length,
+    });
+  });
+});

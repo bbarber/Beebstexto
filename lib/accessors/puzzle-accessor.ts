@@ -1,6 +1,7 @@
 import { env } from '@/lib/env';
 import { FakePuzzleAccessor } from '@/lib/accessors/fake-puzzle-accessor';
 import {
+  gameClosestResponseSchema,
   gameGuessResponseSchema,
   gameHintResponseSchema,
   gameRevealResponseSchema,
@@ -50,6 +51,11 @@ export interface IPuzzleAccessor {
   getHint(puzzleId: string, bestRank: number | null): Promise<GuessResult>;
   /** The secret word (rank 1), for give-up. */
   revealSecret(puzzleId: string): Promise<GuessResult>;
+  /**
+   * The `count` nearest words to the secret, rank 1 (the secret itself)
+   * first — the end-of-game reveal.
+   */
+  getClosestWords(puzzleId: string, count: number): Promise<GuessResult[]>;
 }
 
 /**
@@ -100,6 +106,14 @@ export class GamePuzzleAccessor implements IPuzzleAccessor {
   async revealSecret(puzzleId: string): Promise<GuessResult> {
     const data = await this.invoke({ action: 'reveal', puzzleId });
     return gameRevealResponseSchema.parse(data).secret;
+  }
+
+  async getClosestWords(
+    puzzleId: string,
+    count: number,
+  ): Promise<GuessResult[]> {
+    const data = await this.invoke({ action: 'closest', puzzleId, count });
+    return gameClosestResponseSchema.parse(data).closest;
   }
 
   private async invoke(body: GameRequest): Promise<unknown> {

@@ -211,6 +211,30 @@ describe('GameManager.giveUp', () => {
   });
 });
 
+describe('GameManager.getClosestWords', () => {
+  it('asks the accessor for the puzzle with the default count', async () => {
+    const closest = [fakeGuess({ word: 'ocean', rank: 1 })];
+    const getClosestWords = vi.fn().mockResolvedValue(closest);
+
+    const result = await new GameManager(
+      fakePuzzleAccessor({ getClosestWords }),
+    ).getClosestWords(fakeGameState());
+
+    expect(getClosestWords).toHaveBeenCalledWith('daily:2026-07-09', 100);
+    expect(result).toBe(closest);
+  });
+
+  it('passes an explicit count through', async () => {
+    const getClosestWords = vi.fn().mockResolvedValue([]);
+
+    await new GameManager(
+      fakePuzzleAccessor({ getClosestWords }),
+    ).getClosestWords(fakeGameState(), 25);
+
+    expect(getClosestWords).toHaveBeenCalledWith('daily:2026-07-09', 25);
+  });
+});
+
 describe('GameManager.buildShareText', () => {
   it('summarizes a win with tier tallies and no words', () => {
     const state = fakeGameState({

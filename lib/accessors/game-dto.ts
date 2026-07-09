@@ -5,7 +5,7 @@ import { z } from 'zod';
  * `words`/`puzzles` tables (which have no client grants at all; the embedding
  * column and the daily secret are the answer key).
  *
- * One route, four actions (body discriminated on `action`). Both sides parse
+ * One route, five actions (body discriminated on `action`). Both sides parse
  * with these schemas — the route validates requests, `GamePuzzleAccessor`
  * validates responses — so drift fails loudly.
  *
@@ -26,6 +26,8 @@ import { z } from 'zod';
  * - `hint`: the word at rank `max(2, min(300, floor(bestRank / 2)))`, or rank
  *   300 when `bestRank` is null — never rank 1.
  * - `reveal`: the secret (rank 1), for give-up.
+ * - `closest`: the `count` (default 100) nearest words to the secret, rank 1
+ *   (the secret itself) first — intended for the end-of-game reveal.
  *
  * `puzzleId` is issued by the server in `start` responses and echoed back
  * verbatim by later actions; clients treat it as opaque. Daily ids for future
@@ -55,6 +57,12 @@ export const gameRequestSchema = z.discriminatedUnion('action', [
     action: z.literal('reveal'),
     puzzleId: z.string().min(1),
   }),
+  z.object({
+    action: z.literal('closest'),
+    puzzleId: z.string().min(1),
+    /** How many words to return (rank 1..count). Defaults to 100. */
+    count: z.number().int().min(1).max(500).optional(),
+  }),
 ]);
 
 export type GameRequest = z.infer<typeof gameRequestSchema>;
@@ -81,7 +89,12 @@ export const gameHintResponseSchema = z.object({ hint: scoredWordSchema });
 
 export const gameRevealResponseSchema = z.object({ secret: scoredWordSchema });
 
+export const gameClosestResponseSchema = z.object({
+  closest: z.array(scoredWordSchema),
+});
+
 export type GameStartResponse = z.infer<typeof gameStartResponseSchema>;
 export type GameGuessResponse = z.infer<typeof gameGuessResponseSchema>;
 export type GameHintResponse = z.infer<typeof gameHintResponseSchema>;
 export type GameRevealResponse = z.infer<typeof gameRevealResponseSchema>;
+export type GameClosestResponse = z.infer<typeof gameClosestResponseSchema>;

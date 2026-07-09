@@ -123,6 +123,14 @@ export class GameManager {
     return { ...state, guesses, lastGuess: secret, gaveUp: true };
   }
 
+  /**
+   * The `count` (default 100) nearest words to the secret, rank 1 (the
+   * secret itself) first — the end-of-game reveal list.
+   */
+  async getClosestWords(state: GameState, count = 100): Promise<GuessResult[]> {
+    return this.accessor.getClosestWords(state.puzzle.id, count);
+  }
+
   /** Rebuild a state from persisted fields (localStorage resume). */
   restoreGame(
     puzzle: Puzzle,

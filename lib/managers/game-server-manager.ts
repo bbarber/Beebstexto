@@ -8,6 +8,7 @@ import {
   parsePuzzleId,
 } from '@/lib/utilities/game-rules-utility';
 import type {
+  GameClosestResponse,
   GameGuessResponse,
   GameHintResponse,
   GameRevealResponse,
@@ -127,6 +128,27 @@ export class GameServerManager {
       return { kind: 'not-found', message: 'Puzzle not found.' };
     }
     return { kind: 'ok', body: { secret: { word, rank: 1 } } };
+  }
+
+  /**
+   * The `count` nearest words to the secret, rank 1 (the secret itself)
+   * first — the end-of-game reveal. The DTO already caps `count` at 500 at
+   * the route; the clamp here is defensive for other callers.
+   */
+  async closest(
+    puzzleId: string,
+    count = 100,
+  ): Promise<GameOutcome<GameClosestResponse>> {
+    const ref = parsePuzzleId(puzzleId);
+    if (ref === null) {
+      return { kind: 'bad-request', message: 'Unknown puzzle id.' };
+    }
+
+    const closest = await this.accessor.getTopWords(ref, Math.min(count, 500));
+    if (closest.length === 0) {
+      return { kind: 'not-found', message: 'Puzzle not found.' };
+    }
+    return { kind: 'ok', body: { closest } };
   }
 }
 

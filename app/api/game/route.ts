@@ -50,6 +50,9 @@ export async function POST(request: Request) {
     case 'reveal':
       outcome = await manager.reveal(body.puzzleId);
       break;
+    case 'closest':
+      outcome = await manager.closest(body.puzzleId, body.count);
+      break;
   }
 
   switch (outcome.kind) {

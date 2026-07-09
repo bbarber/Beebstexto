@@ -9,8 +9,9 @@ import { GuessRow } from '@/components/game/guess-row';
 import { FinishedPanel } from '@/components/game/finished-panel';
 
 /**
- * A full game of Beebstexto: header, guess input, the highlighted last guess,
- * and every guess sorted by rank. All state lives in the `useGame` hook.
+ * A full game of Beebstexto: header, action buttons, guess input, the
+ * highlighted last guess, and every guess sorted by rank — plus the closest
+ * words once the game ends. All state lives in the `useGame` hook.
  */
 export function GameBoard({
   mode,
@@ -27,6 +28,7 @@ export function GameBoard({
     error,
     guessError,
     busy,
+    closestWords,
     submitGuess,
     requestHint,
     giveUp,
@@ -64,6 +66,32 @@ export function GameBoard({
           )}
         </p>
       </header>
+
+      {!finished && (
+        <div className="flex justify-center gap-2 pt-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={requestHint}
+            disabled={busy}
+          >
+            Hint
+          </Button>
+          <Button variant="ghost" size="sm" onClick={giveUp} disabled={busy}>
+            Give up
+          </Button>
+          {onNewPuzzle && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onNewPuzzle}
+              disabled={busy}
+            >
+              New puzzle
+            </Button>
+          )}
+        </div>
+      )}
 
       {state.guesses.length === 0 && (
         <p className="text-sm text-muted-foreground">
@@ -110,31 +138,28 @@ export function GameBoard({
         </div>
       )}
 
-      {!finished && (
-        <div className="flex justify-center gap-2 pt-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={requestHint}
-            disabled={busy}
+      {finished &&
+        (closestWords ? (
+          <div
+            className="flex flex-col gap-1 border-t pt-3"
+            aria-label="Closest words"
           >
-            Hint
-          </Button>
-          <Button variant="ghost" size="sm" onClick={giveUp} disabled={busy}>
-            Give up
-          </Button>
-          {onNewPuzzle && (
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={onNewPuzzle}
-              disabled={busy}
-            >
-              New puzzle
-            </Button>
-          )}
-        </div>
-      )}
+            <h2 className="text-sm text-muted-foreground">
+              The {closestWords.length} closest words
+            </h2>
+            {closestWords.map((guess) => (
+              <GuessRow
+                key={guess.word}
+                guess={guess}
+                totalWords={state.puzzle.totalWords}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="border-t pt-3 text-sm text-muted-foreground">
+            Loading closest words…
+          </p>
+        ))}
     </div>
   );
 }

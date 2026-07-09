@@ -1,9 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
-import { gameManager, type GameState } from '@/lib/managers/game-manager';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  gameManager,
+  isFinished,
+  type GameState,
+} from '@/lib/managers/game-manager';
 import { gameStorageUtility } from '@/lib/utilities/game-storage-utility';
-import type { PuzzleMode } from '@/lib/accessors/puzzle-accessor';
+import type { GuessResult, PuzzleMode } from '@/lib/accessors/puzzle-accessor';
 
 export interface UseGameResult {
   state: GameState | null;
@@ -14,7 +18,14 @@ export interface UseGameResult {
   guessError: string | null;
   /** True while a guess/hint/give-up round trip is in flight. */
   busy: boolean;
-  submitGuess: (word: string) => void;
+  /**
+   * The closest words to the secret (rank 1 first), fetched once the game
+   * finishes. Null until then (and while loading); empty when the fetch
+   * failed, so consumers never wait forever.
+   */
+  closestWords: GuessResult[] | null;
+  /** Resolves true when the guess advanced the game, false when rejected. */
+  submitGuess: (word: string) => Promise<boolean>;
   requestHint: () => void;
   giveUp: () => void;
 }
@@ -35,6 +46,10 @@ export function useGame(mode: PuzzleMode, seed?: number): UseGameResult {
   const [error, setError] = useState<Error | null>(null);
   const [guessError, setGuessError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [closestWords, setClosestWords] = useState<GuessResult[] | null>(null);
+  // Guards the closest-words fetch so re-renders of a finished game don't
+  // refetch (a ref, not state — it never needs to trigger a render).
+  const closestRequested = useRef(false);
 
   // The initial useState values already describe "loading a fresh puzzle", so
   // the effect only sets state from async callbacks. Consumers that switch
@@ -66,25 +81,53 @@ export function useGame(mode: PuzzleMode, seed?: number): UseGameResult {
     };
   }, [mode, seed]);
 
-  /** Apply an action, surface rejections, and persist the new state. */
+  // Once the game is finished, fetch the end-of-game "closest words" reveal
+  // exactly once. State is only set inside async callbacks; a failed fetch
+  // resolves to an empty list so the UI never shows a loading line forever.
+  useEffect(() => {
+    if (!state || !isFinished(state) || closestRequested.current) return;
+    closestRequested.current = true;
+    let cancelled = false;
+    gameManager
+      .getClosestWords(state)
+      .then((words) => {
+        if (!cancelled) setClosestWords(words);
+      })
+      .catch(() => {
+        if (!cancelled) setClosestWords([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [state]);
+
+  /**
+   * Apply an action, surface rejections, and persist the new state.
+   * Resolves true when the action advanced the state, false when it was
+   * rejected (guessError set) or failed.
+   */
   const run = useCallback(
-    (action: (current: GameState) => Promise<GameState | string>) => {
-      if (!state || busy) return;
+    (
+      action: (current: GameState) => Promise<GameState | string>,
+    ): Promise<boolean> => {
+      if (!state || busy) return Promise.resolve(false);
       setBusy(true);
       setGuessError(null);
-      action(state)
+      return action(state)
         .then((result) => {
           if (typeof result === 'string') {
             setGuessError(result);
-            return;
+            return false;
           }
           setState(result);
           gameStorageUtility.save(result);
+          return true;
         })
-        .catch((err) => {
+        .catch((err: unknown) => {
           setGuessError(
             err instanceof Error ? err.message : 'Something went wrong',
           );
+          return false;
         })
         .finally(() => setBusy(false));
     },
@@ -100,19 +143,16 @@ export function useGame(mode: PuzzleMode, seed?: number): UseGameResult {
     [run],
   );
 
-  const requestHint = useCallback(
-    () =>
-      run(async (current) => {
-        const outcome = await gameManager.requestHint(current);
-        return outcome.ok ? outcome.state : outcome.message;
-      }),
-    [run],
-  );
+  const requestHint = useCallback(() => {
+    void run(async (current) => {
+      const outcome = await gameManager.requestHint(current);
+      return outcome.ok ? outcome.state : outcome.message;
+    });
+  }, [run]);
 
-  const giveUp = useCallback(
-    () => run((current) => gameManager.giveUp(current)),
-    [run],
-  );
+  const giveUp = useCallback(() => {
+    void run((current) => gameManager.giveUp(current));
+  }, [run]);
 
   return {
     state,
@@ -120,6 +160,7 @@ export function useGame(mode: PuzzleMode, seed?: number): UseGameResult {
     error,
     guessError,
     busy,
+    closestWords,
     submitGuess,
     requestHint,
     giveUp,

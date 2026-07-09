@@ -70,6 +70,16 @@ export class FakePuzzleAccessor implements IPuzzleAccessor {
     const { ranked } = resolveCurated(puzzleId);
     return { word: ranked[0], rank: 1 };
   }
+
+  async getClosestWords(
+    puzzleId: string,
+    count: number,
+  ): Promise<GuessResult[]> {
+    const { ranked } = resolveCurated(puzzleId);
+    return ranked
+      .slice(0, Math.min(count, ranked.length))
+      .map((word, index) => ({ word, rank: index + 1 }));
+  }
 }
 
 /** Map a puzzle id back to its curated word list. */

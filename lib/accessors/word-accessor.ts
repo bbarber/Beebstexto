@@ -29,6 +29,11 @@ export interface IWordAccessor {
   scoreGuess(ref: ParsedPuzzleId, word: string): Promise<GuessResult | null>;
   /** The word at a given similarity rank (1 = the secret). */
   getWordAtRank(ref: ParsedPuzzleId, rank: number): Promise<string | null>;
+  /**
+   * The words at ranks 1..count (1 = the secret), nearest first. Empty when
+   * the puzzle doesn't exist.
+   */
+  getTopWords(ref: ParsedPuzzleId, count: number): Promise<GuessResult[]>;
 }
 
 /**
@@ -154,5 +159,20 @@ export class WordAccessor implements IWordAccessor {
       offset ${rank - 1}
       limit 1`;
     return rows[0]?.word ?? null;
+  }
+
+  async getTopWords(
+    ref: ParsedPuzzleId,
+    count: number,
+  ): Promise<GuessResult[]> {
+    const rows = await this.sql<{ word: string }[]>`
+      with secret as (${this.secretQuery(ref)})
+      select w.word
+      from public.words w
+      cross join secret s
+      where w.embedding is not null
+      order by w.embedding operator(extensions.<=>) s.embedding, w.id
+      limit ${count}`;
+    return rows.map((row, index) => ({ word: row.word, rank: index + 1 }));
   }
 }

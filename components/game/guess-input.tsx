@@ -4,12 +4,12 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-/** The guess form: a single word input that clears itself on submit. */
+/** The guess form: a single word input that clears itself when a guess is accepted. */
 export function GuessInput({
   onGuess,
   disabled,
 }: {
-  onGuess: (word: string) => void;
+  onGuess: (word: string) => Promise<boolean>;
   disabled: boolean;
 }) {
   const [value, setValue] = useState('');
@@ -27,8 +27,13 @@ export function GuessInput({
       onSubmit={(event) => {
         event.preventDefault();
         if (value.trim().length === 0) return;
-        onGuess(value);
-        setValue('');
+        // Only clear on an accepted guess — a rejection (or a rejected
+        // promise) keeps the typed word so the player can fix a typo.
+        void onGuess(value)
+          .catch(() => false)
+          .then((accepted) => {
+            if (accepted) setValue('');
+          });
       }}
     >
       <Input
