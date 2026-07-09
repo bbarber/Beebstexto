@@ -2,6 +2,7 @@ import { vi } from 'vitest';
 import type { IAuthUtility } from '@/lib/utilities/auth-utility';
 import type { IUserAccessor, UserProfile } from '@/lib/accessors/user-accessor';
 import type { ISecretAccessor, Secret } from '@/lib/accessors/secret-accessor';
+import type { IPingAccessor } from '@/lib/accessors/ping-accessor';
 
 /**
  * Shared unit-test fakes: service-mock factories and bogus data builders. Import
@@ -56,4 +57,14 @@ export function fakeSecretAccessor(
 /** Build a bogus secret for tests. */
 export function fakeSecret(overrides: Partial<Secret> = {}): Secret {
   return { word: 'lantern', secret_date: '2026-07-07', ...overrides };
+}
+
+/** A fake ping accessor. Override per test. */
+export function fakePingAccessor(
+  overrides: Partial<IPingAccessor> = {},
+): IPingAccessor {
+  return {
+    ping: vi.fn().mockResolvedValue(undefined),
+    ...overrides,
+  };
 }

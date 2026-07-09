@@ -1,4 +1,5 @@
 import { AuthButton } from '@/components/auth-button';
+import { PingButton } from '@/components/ping-button';
 import { SecretReveal } from '@/components/secret-reveal';
 import { ThemeSwitcher } from '@/components/theme-switcher';
 import { SITE_NAME } from '@/lib/site';
@@ -32,6 +33,7 @@ export default function Home() {
           <SecretReveal source="reveal-secret" />
           <SecretReveal source="reveal-secret-warm" />
           <SecretReveal source="reveal-secret-pg" />
+          <PingButton />
         </div>
 
         <footer className="mx-auto flex w-full items-center justify-center border-t py-8 text-center text-xs">
