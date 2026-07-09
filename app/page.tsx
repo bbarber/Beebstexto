@@ -29,7 +29,9 @@ export default function Home() {
             Go to the protected page
           </Link>
           <SecretReveal />
-          <SecretReveal source="function" />
+          <SecretReveal source="reveal-secret" />
+          <SecretReveal source="reveal-secret-warm" />
+          <SecretReveal source="reveal-secret-pg" />
         </div>
 
         <footer className="mx-auto flex w-full items-center justify-center border-t py-8 text-center text-xs">

@@ -5,7 +5,9 @@ import { useSecret, type SecretSource } from '@/hooks/use-secret';
 
 const LABELS: Record<SecretSource, string> = {
   db: 'Reveal the answer',
-  function: 'Reveal via edge function',
+  'reveal-secret': 'Reveal via edge function',
+  'reveal-secret-warm': 'Reveal via edge function (warm client)',
+  'reveal-secret-pg': 'Reveal via edge function (direct pg)',
 };
 
 /**

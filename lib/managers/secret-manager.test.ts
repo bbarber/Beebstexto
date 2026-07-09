@@ -29,9 +29,11 @@ describe('SecretManager.revealTodaysSecret', () => {
 
     const result = await new SecretManager(
       accessor,
-    ).revealTodaysSecretViaFunction();
+    ).revealTodaysSecretViaFunction('reveal-secret-warm');
 
-    expect(getTodaysSecretViaFunction).toHaveBeenCalledOnce();
+    expect(getTodaysSecretViaFunction).toHaveBeenCalledWith(
+      'reveal-secret-warm',
+    );
     expect(result).toEqual(secret);
   });
 

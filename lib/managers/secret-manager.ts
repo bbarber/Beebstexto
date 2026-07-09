@@ -1,6 +1,7 @@
 import {
   SecretAccessor,
   type ISecretAccessor,
+  type RevealFunctionName,
   type Secret,
 } from '@/lib/accessors/secret-accessor';
 
@@ -23,13 +24,15 @@ export class SecretManager {
   }
 
   /**
-   * Reveal today's secret word via the `reveal-secret` edge function — the
-   * latency-comparison twin of {@link revealTodaysSecret}.
+   * Reveal today's secret word via one of the reveal edge functions — the
+   * latency-comparison twins of {@link revealTodaysSecret}.
    *
    * @returns the secret, or `null` when no word is scheduled for today.
    */
-  async revealTodaysSecretViaFunction(): Promise<Secret | null> {
-    return this.accessor.getTodaysSecretViaFunction();
+  async revealTodaysSecretViaFunction(
+    name: RevealFunctionName,
+  ): Promise<Secret | null> {
+    return this.accessor.getTodaysSecretViaFunction(name);
   }
 }
 

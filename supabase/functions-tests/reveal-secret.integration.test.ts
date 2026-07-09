@@ -4,14 +4,22 @@ import { adminClient } from '@/lib/testing/supabase-test';
 import { revealSecretResponseSchema } from '@/supabase/functions/_shared/reveal-secret-dto';
 
 /**
- * Black-box tests for the `reveal-secret` edge function over HTTP.
+ * Black-box tests for the reveal-secret edge functions (all three latency
+ * variants) over HTTP.
  *
  * What carries risk here: the JWT gate (verify_jwt), the wire contract (the
- * shared DTO parse IS the contract test), and that the function's DB access
- * runs under the CALLER's RLS — it must return today's row and nothing else,
- * even though the table holds other dates.
+ * shared DTO parse IS the contract test), and that each variant returns
+ * today's row and nothing else, even though the table holds other dates —
+ * RLS for the header-bound and anon variants, and the hard-coded
+ * `current_date` predicate for the RLS-bypassing direct-pg variant.
  */
-describe('reveal-secret edge function (integration)', () => {
+const FUNCTIONS = [
+  'reveal-secret',
+  'reveal-secret-warm',
+  'reveal-secret-pg',
+] as const;
+
+describe('reveal-secret edge functions (integration)', () => {
   const admin = adminClient();
 
   const today = new Date().toISOString().slice(0, 10);
@@ -54,45 +62,54 @@ describe('reveal-secret edge function (integration)', () => {
     await admin.from('secrets').delete().eq('secret_date', tomorrow);
   });
 
-  it('rejects a call with no JWT at all with 401 (verify_jwt)', async () => {
-    // Bypass supabase-js (which always attaches the publishable key) to prove
-    // the gateway's JWT check: a bare request must be rejected.
-    const res = await fetch(
-      `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/reveal-secret`,
-      { method: 'POST' },
-    );
-    expect(res.status).toBe(401);
-  });
+  it.each(FUNCTIONS)(
+    '%s rejects a call with no JWT at all with 401 (verify_jwt)',
+    async (name) => {
+      // Bypass supabase-js (which always attaches the publishable key) to
+      // prove the gateway's JWT check: a bare request must be rejected.
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_SUPABASE_URL}/functions/v1/${name}`,
+        { method: 'POST' },
+      );
+      expect(res.status).toBe(401);
+    },
+  );
 
-  it("returns today's secret to an anonymous caller (and only today's)", async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut(); // guarantee anon, not a prior session
-
-    const { data, error } = await supabase.functions.invoke('reveal-secret');
-    expect(error).toBeNull();
-
-    // The shared-DTO parse is the wire-contract test.
-    const parsed = revealSecretResponseSchema.parse(data);
-    expect(parsed).toEqual({ word: 'glacier', secretDate: today });
-  });
-
-  it('returns nulls when nothing is scheduled for today', async () => {
-    const { error: delError } = await admin
-      .from('secrets')
-      .delete()
-      .eq('secret_date', today);
-    if (delError) throw delError;
-
-    try {
+  it.each(FUNCTIONS)(
+    "%s returns today's secret to an anonymous caller (and only today's)",
+    async (name) => {
       const supabase = createClient();
-      const { data, error } = await supabase.functions.invoke('reveal-secret');
+      await supabase.auth.signOut(); // guarantee anon, not a prior session
+
+      const { data, error } = await supabase.functions.invoke(name);
       expect(error).toBeNull();
-      expect(revealSecretResponseSchema.parse(data)).toEqual({
-        word: null,
-        secretDate: null,
-      });
-    } finally {
-      await upsertSecret('glacier', today);
-    }
-  });
+
+      // The shared-DTO parse is the wire-contract test.
+      const parsed = revealSecretResponseSchema.parse(data);
+      expect(parsed).toEqual({ word: 'glacier', secretDate: today });
+    },
+  );
+
+  it.each(FUNCTIONS)(
+    '%s returns nulls when nothing is scheduled for today',
+    async (name) => {
+      const { error: delError } = await admin
+        .from('secrets')
+        .delete()
+        .eq('secret_date', today);
+      if (delError) throw delError;
+
+      try {
+        const supabase = createClient();
+        const { data, error } = await supabase.functions.invoke(name);
+        expect(error).toBeNull();
+        expect(revealSecretResponseSchema.parse(data)).toEqual({
+          word: null,
+          secretDate: null,
+        });
+      } finally {
+        await upsertSecret('glacier', today);
+      }
+    },
+  );
 });

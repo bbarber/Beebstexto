@@ -11,10 +11,14 @@ export type Secret = Pick<
   'word' | 'secret_date'
 >;
 
+/** The reveal edge functions — one per latency-comparison strategy. */
+export type RevealFunctionName =
+  'reveal-secret' | 'reveal-secret-warm' | 'reveal-secret-pg';
+
 /** Data-access contract for daily secrets. `SecretManager` uses this. */
 export interface ISecretAccessor {
   getTodaysSecret(): Promise<Secret | null>;
-  getTodaysSecretViaFunction(): Promise<Secret | null>;
+  getTodaysSecretViaFunction(name: RevealFunctionName): Promise<Secret | null>;
 }
 
 /**
@@ -39,14 +43,16 @@ export class SecretAccessor implements ISecretAccessor {
   }
 
   /**
-   * Fetch today's secret via the `reveal-secret` edge function instead of
+   * Fetch today's secret via one of the reveal edge functions instead of
    * querying PostgREST directly — same data, different round trip, used to
    * compare edge-function latency. The response is parsed against the shared
    * DTO so a contract drift fails loudly.
    */
-  async getTodaysSecretViaFunction(): Promise<Secret | null> {
+  async getTodaysSecretViaFunction(
+    name: RevealFunctionName,
+  ): Promise<Secret | null> {
     const supabase = createClient();
-    const { data, error } = await supabase.functions.invoke('reveal-secret');
+    const { data, error } = await supabase.functions.invoke(name);
     if (error) throw error;
 
     const parsed = revealSecretResponseSchema.parse(data);
