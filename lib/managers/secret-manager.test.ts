@@ -22,6 +22,19 @@ describe('SecretManager.revealTodaysSecret', () => {
     expect(result).toBeNull();
   });
 
+  it("returns today's secret via the edge-function path", async () => {
+    const secret = fakeSecret({ word: 'harbor', secret_date: '2026-07-09' });
+    const getTodaysSecretViaFunction = vi.fn().mockResolvedValue(secret);
+    const accessor = fakeSecretAccessor({ getTodaysSecretViaFunction });
+
+    const result = await new SecretManager(
+      accessor,
+    ).revealTodaysSecretViaFunction();
+
+    expect(getTodaysSecretViaFunction).toHaveBeenCalledOnce();
+    expect(result).toEqual(secret);
+  });
+
   it('propagates accessor errors', async () => {
     const accessor = fakeSecretAccessor({
       getTodaysSecret: vi.fn().mockRejectedValue(new Error('db down')),

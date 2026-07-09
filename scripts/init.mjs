@@ -96,7 +96,14 @@ writeFileSync(
 );
 log(`package.json name -> "${slug}"`);
 
-// 5. lib/site.ts (SITE_NAME / SITE_DESCRIPTION)
+// 5. supabase/config.toml project_id — names the local Docker stack (containers,
+//    volumes, and the group shown in Docker Desktop), so match it to the app.
+let config = readFileSync('supabase/config.toml', 'utf8');
+config = config.replace(/^project_id = "[^"]*"/m, `project_id = "${slug}"`);
+writeFileSync('supabase/config.toml', config);
+log(`supabase/config.toml project_id -> "${slug}"`);
+
+// 6. lib/site.ts (SITE_NAME / SITE_DESCRIPTION)
 const esc = (s) => s.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 let site = readFileSync('lib/site.ts', 'utf8');
 site = site
@@ -111,7 +118,7 @@ site = site
 writeFileSync('lib/site.ts', site);
 log(`lib/site.ts SITE_NAME -> "${appName}"`);
 
-// 6. README swap: template README -> TEMPLATE.md, project skeleton -> README.md
+// 7. README swap: template README -> TEMPLATE.md, project skeleton -> README.md
 if (!existsSync(SKELETON)) fail(`Missing skeleton: ${SKELETON}`);
 const skeleton = readFileSync(SKELETON, 'utf8')
   .replaceAll('{{APP_NAME}}', appName)

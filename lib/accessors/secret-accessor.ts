@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/client';
 import type { Database } from '@/lib/database.types';
+import { revealSecretResponseSchema } from '@/supabase/functions/_shared/reveal-secret-dto';
 
 /**
  * The subset of `public.secrets` this accessor reads, derived from the
@@ -13,6 +14,7 @@ export type Secret = Pick<
 /** Data-access contract for daily secrets. `SecretManager` uses this. */
 export interface ISecretAccessor {
   getTodaysSecret(): Promise<Secret | null>;
+  getTodaysSecretViaFunction(): Promise<Secret | null>;
 }
 
 /**
@@ -34,5 +36,21 @@ export class SecretAccessor implements ISecretAccessor {
 
     if (error) throw error;
     return data;
+  }
+
+  /**
+   * Fetch today's secret via the `reveal-secret` edge function instead of
+   * querying PostgREST directly — same data, different round trip, used to
+   * compare edge-function latency. The response is parsed against the shared
+   * DTO so a contract drift fails loudly.
+   */
+  async getTodaysSecretViaFunction(): Promise<Secret | null> {
+    const supabase = createClient();
+    const { data, error } = await supabase.functions.invoke('reveal-secret');
+    if (error) throw error;
+
+    const parsed = revealSecretResponseSchema.parse(data);
+    if (parsed.word === null || parsed.secretDate === null) return null;
+    return { word: parsed.word, secret_date: parsed.secretDate };
   }
 }

@@ -48,6 +48,7 @@ export function fakeSecretAccessor(
 ): ISecretAccessor {
   return {
     getTodaysSecret: vi.fn().mockResolvedValue(null),
+    getTodaysSecretViaFunction: vi.fn().mockResolvedValue(null),
     ...overrides,
   };
 }

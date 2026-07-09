@@ -21,6 +21,16 @@ export class SecretManager {
   async revealTodaysSecret(): Promise<Secret | null> {
     return this.accessor.getTodaysSecret();
   }
+
+  /**
+   * Reveal today's secret word via the `reveal-secret` edge function — the
+   * latency-comparison twin of {@link revealTodaysSecret}.
+   *
+   * @returns the secret, or `null` when no word is scheduled for today.
+   */
+  async revealTodaysSecretViaFunction(): Promise<Secret | null> {
+    return this.accessor.getTodaysSecretViaFunction();
+  }
 }
 
 /** Shared instance wired with the real accessor. */
