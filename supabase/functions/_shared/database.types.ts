@@ -34,6 +34,30 @@ export type Database = {
   }
   public: {
     Tables: {
+      chat_messages: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          nickname: string | null
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          nickname?: string | null
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          nickname?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       puzzles: {
         Row: {
           created_at: string
@@ -86,16 +110,19 @@ export type Database = {
       }
       userprofiles: {
         Row: {
+          can_chat: boolean
           created_at: string
           id: string
           nickname: string | null
         }
         Insert: {
+          can_chat?: boolean
           created_at?: string
           id: string
           nickname?: string | null
         }
         Update: {
+          can_chat?: boolean
           created_at?: string
           id?: string
           nickname?: string | null
@@ -142,7 +169,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      user_can_chat: { Args: never; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

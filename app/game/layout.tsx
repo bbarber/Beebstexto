@@ -32,6 +32,12 @@ export default function GameLayout({
               >
                 Random
               </Link>
+              <Link
+                href={'/game/chat'}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                Chat
+              </Link>
             </div>
             <Suspense>
               <AuthButton />

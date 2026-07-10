@@ -8,6 +8,7 @@ import type {
 } from '@/lib/accessors/puzzle-accessor';
 import type { GameState } from '@/lib/managers/game-manager';
 import type { IWordAccessor } from '@/lib/accessors/word-accessor';
+import type { ChatMessage, IChatAccessor } from '@/lib/accessors/chat-accessor';
 
 /**
  * Shared unit-test fakes: service-mock factories and bogus data builders. Import
@@ -45,7 +46,33 @@ export function fakeUserAccessor(
 export function fakeUserProfile(
   overrides: Partial<UserProfile> = {},
 ): UserProfile {
-  return { id: 'user-1', nickname: 'jsmith', ...overrides };
+  return { id: 'user-1', nickname: 'jsmith', can_chat: false, ...overrides };
+}
+
+/** A fake chat accessor. Override per test. */
+export function fakeChatAccessor(
+  overrides: Partial<IChatAccessor> = {},
+): IChatAccessor {
+  return {
+    getRecentMessages: vi.fn().mockResolvedValue([]),
+    sendMessage: vi.fn().mockResolvedValue(undefined),
+    subscribeToNewMessages: vi.fn().mockReturnValue(() => {}),
+    ...overrides,
+  };
+}
+
+/** Build a bogus chat message for tests. */
+export function fakeChatMessage(
+  overrides: Partial<ChatMessage> = {},
+): ChatMessage {
+  return {
+    id: 'msg-1',
+    user_id: 'user-1',
+    nickname: 'jsmith',
+    content: 'hello',
+    created_at: '2026-07-10T12:00:00Z',
+    ...overrides,
+  };
 }
 
 /** A fake puzzle accessor. Override per test. */

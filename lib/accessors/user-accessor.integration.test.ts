@@ -78,7 +78,12 @@ describe('UserAccessor (integration)', () => {
     const profile = await new UserAccessor().getProfile(user.id);
 
     // Nickname is computed by the handle_new_user trigger: first initial + last name.
-    expect(profile).toEqual({ id: user.id, nickname: 'jsmith' });
+    // can_chat defaults to false — chat access is admin-granted.
+    expect(profile).toEqual({
+      id: user.id,
+      nickname: 'jsmith',
+      can_chat: false,
+    });
   });
 
   it('does not leak another user’s profile (RLS)', async () => {

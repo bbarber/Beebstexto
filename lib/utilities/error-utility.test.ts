@@ -1,5 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { normalizeAuthError } from '@/lib/utilities/error-utility';
+import {
+  normalizeAuthError,
+  normalizeChatError,
+} from '@/lib/utilities/error-utility';
 
 describe('normalizeAuthError', () => {
   it('maps known Supabase auth messages to friendly copy', () => {
@@ -28,6 +31,42 @@ describe('normalizeAuthError', () => {
       'Something went wrong. Please try again.',
     );
     expect(normalizeAuthError(null)).toBe(
+      'Something went wrong. Please try again.',
+    );
+  });
+});
+
+describe('normalizeChatError', () => {
+  it('maps access rejections (RLS and privilege layer) to friendly copy', () => {
+    expect(
+      normalizeChatError(
+        new Error(
+          'new row violates row-level security policy for table "chat_messages"',
+        ),
+      ),
+    ).toBe('You do not have access to chat.');
+    expect(
+      normalizeChatError(
+        new Error('permission denied for table chat_messages'),
+      ),
+    ).toBe('You do not have access to chat.');
+  });
+
+  it('maps check-constraint violations to friendly copy', () => {
+    expect(
+      normalizeChatError(
+        new Error(
+          'new row for relation "chat_messages" violates check constraint "chat_messages_content_check"',
+        ),
+      ),
+    ).toBe('That message could not be sent.');
+  });
+
+  it('never leaks an unrecognized raw message', () => {
+    expect(normalizeChatError(new Error('connection refused'))).toBe(
+      'Something went wrong. Please try again.',
+    );
+    expect(normalizeChatError(null)).toBe(
       'Something went wrong. Please try again.',
     );
   });

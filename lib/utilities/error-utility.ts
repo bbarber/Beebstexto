@@ -28,3 +28,26 @@ export function normalizeAuthError(error: unknown): string {
 
   return 'Something went wrong. Please try again.';
 }
+
+/**
+ * Maps errors from chat operations into safe, user-facing copy. Same contract
+ * as {@link normalizeAuthError}: never surfaces a raw Supabase/Postgres message.
+ */
+export function normalizeChatError(error: unknown): string {
+  const raw = error instanceof Error ? error.message : '';
+  const message = raw.toLowerCase();
+
+  // An RLS/privilege rejection means the user's can_chat flag is off (or was
+  // just revoked) — say so instead of a generic failure.
+  if (
+    message.includes('row-level security') ||
+    message.includes('permission denied')
+  ) {
+    return 'You do not have access to chat.';
+  }
+  if (message.includes('check constraint')) {
+    return 'That message could not be sent.';
+  }
+
+  return 'Something went wrong. Please try again.';
+}

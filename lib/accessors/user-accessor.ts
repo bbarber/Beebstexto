@@ -7,7 +7,7 @@ import type { Database } from '@/lib/database.types';
  */
 export type UserProfile = Pick<
   Database['public']['Tables']['userprofiles']['Row'],
-  'id' | 'nickname'
+  'id' | 'nickname' | 'can_chat'
 >;
 
 /** Data-access contract for user profiles. `UserManager` uses this. */
@@ -24,7 +24,7 @@ export class UserAccessor implements IUserAccessor {
     const supabase = createClient();
     const { data, error } = await supabase
       .from('userprofiles')
-      .select('id, nickname')
+      .select('id, nickname, can_chat')
       .eq('id', userId)
       .maybeSingle();
 
